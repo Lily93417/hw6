@@ -95,5 +95,44 @@ bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>
 								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
 {
 //add your solution here!
+  // Check whether we are outside the board
+  if (r >= board.size() || c >= board[r].size()) {
+    return false;
+  }
+
+  // Add the current letter to the word
+  word += board[r][c];
+
+  // Check whether the word is in the dictionary or prefix set
+  bool isWord = dict.find(word) != dict.end();
+  bool isPrefix = prefix.find(word) != prefix.end();
+
+  // If it is neither, stop searching
+  if (!isWord && !isPrefix) {
+    return false;
+  }
+
+  // If it is a prefix, continue searching in the same direction
+  bool foundLonger = false;
+
+  if (isPrefix) {
+    foundLonger = boggleHelper(
+      dict, prefix, board, word, result,
+        r + dr, c + dc, dr, dc
+    );
+  }
+
+  // If a longer word was found, do not add the shorter word
+  if (foundLonger) {
+    return true;
+  }
+
+  // If no longer word was found, add this word if it is valid
+  if (isWord) {
+    result.insert(word);
+    return true;
+  }
+
+  return false;
 
 }
